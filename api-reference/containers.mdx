@@ -46,4 +46,6 @@ Retrieves details for a specific container deployment.
 - `POST /api/containers/:id/start`: Start stopped container instances.
 - `POST /api/containers/:id/stop`: Stop active instances without deleting configuration or volumes.
 - `POST /api/containers/:id/restart`: Perform a zero-downtime rolling restart.
+- `POST /api/containers/:id/redeploy-git`: Trigger a new build and deploy from the container's linked GitHub branch.
+- `GET /api/containers/:id/releases`: List build and deployment releases (including commit metadata and build logs).
 - `DELETE /api/containers/:id`: Terminate container and release allocated network resources.

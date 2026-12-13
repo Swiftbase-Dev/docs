@@ -1,0 +1,46 @@
+---
+title: "GitHub (Push-to-Deploy)"
+description: "Automatically build and deploy containers when you push code to GitHub."
+---
+
+The **GitHub** integration connects your repositories to Swiftbase using the official Swiftbase GitHub App. Every push to your configured branch automatically builds your `Dockerfile`, deploys the updated container, and reports build status back to GitHub.
+
+## Connecting GitHub
+
+1. Open your project in the Swiftbase Console and click **Integrations** in the sidebar.
+2. Find **GitHub** and click **Connect GitHub**.
+3. On GitHub, choose the personal account or organization where you want to install the Swiftbase app.
+4. Grant access to **All repositories** or **Only select repositories**, then click **Install**.
+5. You are redirected back to Swiftbase with your GitHub account connected.
+
+<Note>
+  You can add or remove repository access at any time by clicking **Manage** on the GitHub integration card and clicking **Manage Repositories on GitHub**.
+</Note>
+
+## Deploying a Container from GitHub
+
+1. Go to **Containers** and click **Deploy Container** (or edit an existing container).
+2. In the **Deployment** step, select **GitHub Repository**.
+3. Configure your repository settings:
+   - **GitHub Repository**: Select any repository granted to the Swiftbase GitHub App.
+   - **Branch**: Choose the branch to track (defaults to the repository's default branch).
+   - **Root Directory**: Optional subdirectory for monorepos (leave as `.` for the repository root).
+   - **Dockerfile Path**: Path to your `Dockerfile` relative to the root directory (defaults to `Dockerfile`).
+   - **Auto-deploy on push**: When enabled, every push to the selected branch triggers a new build and deployment.
+4. Complete the remaining steps and click **Create** (or **Save**).
+
+## Manual Redeploys & Build Logs
+
+On any GitHub-linked container's **Details** page:
+
+- Click **Deploy Latest** in the header to immediately build and deploy the latest commit on your configured branch.
+- Scroll to **Recent Builds & Releases** to inspect commit SHAs, commit messages, build status (`queued`, `building`, `deploying`, `succeeded`, `failed`), and build duration.
+- Click **View Logs** on any build row to inspect the full build output.
+
+## GitHub Commit Statuses
+
+Swiftbase automatically posts a `Swiftbase / Deploy` status check on every commit it builds:
+
+- **Pending**: Posted when the build is queued, building, or deploying.
+- **Success**: Posted once the container is running, with a **Details** link to your live container URL.
+- **Failure**: Posted if the build or deployment fails, with a **Details** link to your container's build logs in the Console.

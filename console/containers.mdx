@@ -22,6 +22,12 @@ Swiftbase can pull images from any OCI-compliant registry:
 - **Swiftbase Built-In Registry**: Push directly to `registry.swiftbase.io/<image-name>:<tag>`.
 - **Private Registries**: Enter your registry endpoint, username, and token/password under **Registry Auth**. Swiftbase securely stores credentials and injects them during image pull.
 
+## Deploying from GitHub
+
+You can also connect a GitHub repository directly using the [GitHub Integration](/integrations/github) for automatic push-to-deploy builds without managing an external registry. Choose **GitHub Repository** in the **Deployment** step, select your repository and branch, and Swiftbase will build your `Dockerfile` and roll out updates on every push.
+
+If you have the [Cloudflare Integration](/integrations/cloudflare) enabled, you can also trigger **Purge Cache** directly from a container's **Details** page or enable automatic cache purging on every deploy.
+
 ## Ports & Networking
 
 Containers are isolated from public ingress by default. To expose network services:

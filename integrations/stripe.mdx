@@ -1,0 +1,61 @@
+---
+title: "Stripe (Payments & Webhook Sync)"
+description: "Sync Stripe billing events into your Swiftbase database and auto-create Stripe customers on user signup."
+---
+
+The **Stripe** integration lets you connect your own Stripe account to a Swiftbase project to sync webhook events directly into a project database and automatically create Stripe customers when users sign up.
+
+## Connecting Stripe
+
+1. In the Swiftbase Console, open **Integrations** and click **Configure** on **Stripe**.
+2. Enter your **Stripe Secret Key** (`sk_live_...` or `sk_test_...`) and **Publishable Key** (`pk_live_...` or `pk_test_...`).
+3. Click **Save & Connect** (or **Test Connection** to verify).
+
+## Setting Up Webhooks
+
+You can register your Stripe webhook in one click or configure it manually:
+
+### Option 1: 1-Click Register (Recommended)
+1. Save your **Stripe Secret Key** first.
+2. Reopen the Stripe configuration modal and click **1-Click Register Webhook in Stripe**.
+3. Swiftbase automatically creates the webhook endpoint in your Stripe account and stores the signing secret (`whsec_...`).
+
+### Option 2: Manual Setup
+1. Copy the **Webhook Endpoint URL** shown in the modal:
+   ```text
+   https://api.swiftbase.io/api/integrations/stripe/webhook/<projectId>
+   ```
+2. In your Stripe Dashboard under **Developers → Webhooks**, add the endpoint URL and subscribe to customer, subscription, invoice, and payment intent events.
+3. Copy the signing secret (`whsec_...`) from Stripe, paste it into **Webhook Signing Secret** in Swiftbase, and click **Save & Connect**.
+
+## Database Sync (`Target Sync Database`)
+
+To mirror Stripe billing data into your application database:
+
+1. In the Stripe configuration modal, select a database under **Target Sync Database**.
+2. Click **Save & Connect**.
+
+When Stripe webhooks arrive, Swiftbase verifies the `stripe-signature` header, automatically creates the following tables if they do not exist, and upserts records using parameterized queries:
+
+| Table | Populated By Events | Key Columns |
+|---|---|---|
+| `stripe_customers` | `customer.created`, `customer.updated` | `id`, `email`, `name`, `metadata`, `created_at`, `updated_at` |
+| `stripe_subscriptions` | `customer.subscription.created`, `updated`, `deleted` | `id`, `customer_id`, `status`, `price_id`, `current_period_end`, `cancel_at_period_end`, `updated_at` |
+| `stripe_invoices` | `invoice.created`, `updated`, `paid`, `payment_failed` | `id`, `customer_id`, `subscription_id`, `status`, `amount_due`, `amount_paid`, `currency`, `hosted_invoice_url`, `created_at` |
+| `stripe_payments` | `payment_intent.created`, `succeeded`, `payment_failed` | `id`, `customer_id`, `amount`, `currency`, `status`, `created_at` |
+
+### Example Query
+
+You can query your synced billing tables directly using the Swiftbase SDK or SQL Console:
+
+```sql
+SELECT s.id, s.status, s.price_id, s.current_period_end
+FROM stripe_subscriptions s
+JOIN stripe_customers c ON c.id = s.customer_id
+WHERE c.email = 'alice@example.com'
+  AND s.status = 'active';
+```
+
+## Auto-Create Stripe Customers on Signup
+
+Enable **Auto-create Stripe customer on user signup** in the Stripe modal to automatically create a Stripe customer whenever a new user signs up for your project. Swiftbase stores the resulting `stripeCustomerId` in `user.attributes.stripeCustomerId` and syncs the record to `stripe_customers` if a **Target Sync Database** is configured.

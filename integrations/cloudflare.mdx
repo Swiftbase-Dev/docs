@@ -1,0 +1,32 @@
+---
+title: "Cloudflare (DNS & Edge Cache)"
+description: "Automate custom domain CNAME records and purge Cloudflare edge cache on container deployments."
+---
+
+The **Cloudflare** integration connects your Cloudflare account (BYOK) to Swiftbase so you can automate DNS record creation for custom domains and purge Cloudflare's edge cache whenever your containers deploy.
+
+## Creating a Cloudflare API Token
+
+1. Log in to the [Cloudflare Dashboard](https://dash.cloudflare.com/profile/api-tokens).
+2. Click **Create Token** → **Create Custom Token**.
+3. Grant the following minimum permissions:
+   - **Zone → DNS → Edit**
+   - **Zone → Cache Purge → Purge**
+4. Under **Zone Resources**, select **Include → All zones** (or the specific zones you want Swiftbase to manage).
+5. Create and copy the API token.
+
+## Connecting Cloudflare
+
+1. In the Swiftbase Console, open **Integrations**.
+2. Click **Configure** on the **Cloudflare** row.
+3. Paste your **Cloudflare API Token** and click **Test Connection**.
+4. Once verified, select your **Default Zone** from the dropdown.
+5. Enable the automation toggles you want:
+   - **Auto-sync DNS records when adding custom domains**: Automatically creates a proxied `CNAME` record pointing to `ingress.swiftbase.app` when you add a custom domain to your project.
+   - **Auto-purge Cloudflare cache on container deploy**: Automatically purges your zone's edge cache whenever a container finishes deploying.
+6. Click **Save & Connect**.
+
+## Manual Actions in the Console
+
+- **Sync DNS with Cloudflare**: On any **Domain Details** page, click **Sync DNS with Cloudflare** to idempotently create or update the proxied `CNAME` record in your Cloudflare zone.
+- **Purge Cache**: On any **Container Details** page, click **Purge Cache** to immediately purge your Cloudflare zone's cache.

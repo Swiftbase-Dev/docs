@@ -1,0 +1,31 @@
+---
+title: "FusionDesk (Customer Support)"
+description: "Auto-provision FusionDesk support customers on user signup and retrieve customer SDK keys."
+---
+
+The **FusionDesk** integration connects your Swiftbase project to FusionDesk so your application's end-users are automatically provisioned as support customers and can open tickets using their own scoped customer key.
+
+## Connecting FusionDesk
+
+1. In the Swiftbase Console, open **Integrations** and click **Configure** on **FusionDesk**.
+2. Enter your **FusionDesk API URL** (defaults to `https://support.swiftbase.io`).
+3. Enter your **Organization API Key** (`fd_org_...`).
+4. Keep **Auto-provision FusionDesk customers on user signup** enabled if you want new users provisioned automatically.
+5. Click **Save & Connect**.
+
+## On-Demand Customer Provisioning
+
+When a logged-in user visits your app's support page, your frontend can call `POST /api/integrations/fusiondesk/customer` with the user's Bearer token to retrieve (or lazily create) their FusionDesk customer ID and API key:
+
+```ts
+const res = await fetch("https://api.swiftbase.io/api/integrations/fusiondesk/customer", {
+  method: "POST",
+  headers: {
+    Authorization: `Bearer ${accessToken}`,
+  },
+});
+
+const { fusionDeskCustomerId, fusionDeskApiKey } = await res.json();
+```
+
+If the user already has a `fusionDeskCustomerId` and `fusionDeskApiKey`, Swiftbase returns them immediately without making an extra API call.

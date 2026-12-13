@@ -1,0 +1,123 @@
+---
+title: "Integrations Endpoints"
+description: "REST API reference for managing project integrations and triggering provider actions."
+---
+
+All integration management endpoints require a valid Bearer token and project access (`integrations:read` for `GET`, `integrations:write` for `PUT`/`POST`/`DELETE`), except webhook receivers and OAuth callbacks which verify provider signatures or signed state tokens.
+
+## Core Management
+
+### List Integrations
+`GET /api/integrations?projectId=:projectId`
+
+Returns connection status, non-secret configuration, and masked secret metadata for all supported providers (`github`, `cloudflare`, `stripe`, `fusiondesk`).
+
+---
+
+### Configure / Update Integration
+`PUT /api/integrations/:provider`
+
+Saves configuration and encrypted secrets for `github`, `cloudflare`, `stripe`, or `fusiondesk`, and runs a live connection test.
+
+**Request Body:**
+```json
+{
+  "projectId": "proj_01HZX87K9Z",
+  "config": {
+    "autoDnsOnDomainCreate": true,
+    "autoPurgeOnDeploy": true,
+    "defaultZoneId": "zone_123"
+  },
+  "secrets": {
+    "apiToken": "cf_..."
+  },
+  "enabled": true
+}
+```
+
+---
+
+### Test Integration Connection
+`POST /api/integrations/:provider/test`
+
+Tests saved or supplied credentials against the provider without modifying stored configuration.
+
+---
+
+### Disconnect Integration
+`DELETE /api/integrations/:provider?projectId=:projectId`
+
+Deletes the integration configuration and all stored encrypted secrets for the project.
+
+---
+
+## GitHub
+
+### Get GitHub App Install URL
+`GET /api/integrations/github/install-url?projectId=:projectId`
+
+Returns `{ "url": "https://github.com/apps/..." }` with a signed, expiring `state` token.
+
+### List Installed Repositories
+`GET /api/integrations/github/repos?projectId=:projectId`
+
+Returns repositories accessible to the project's GitHub App installation.
+
+### List Repository Branches
+`GET /api/integrations/github/branches?projectId=:projectId&owner=:owner&repo=:repo`
+
+Returns branch names for the selected repository.
+
+---
+
+## Cloudflare
+
+### Sync DNS Record
+`POST /api/integrations/cloudflare/dns-sync`
+
+Idempotently creates or updates a proxied `CNAME` record in Cloudflare.
+
+**Request Body:**
+```json
+{
+  "projectId": "proj_01HZX87K9Z",
+  "hostname": "api.example.com",
+  "target": "ingress.swiftbase.app",
+  "proxied": true
+}
+```
+
+### Purge Cache
+`POST /api/integrations/cloudflare/purge`
+
+Purges the configured Cloudflare zone's cache (or specific `files` if provided).
+
+**Request Body:**
+```json
+{
+  "projectId": "proj_01HZX87K9Z"
+}
+```
+
+---
+
+## Stripe
+
+### 1-Click Register Webhook
+`POST /api/integrations/stripe/register-webhook`
+
+Creates a Stripe webhook endpoint pointing to `/api/integrations/stripe/webhook/:projectId` and stores the returned signing secret.
+
+### Stripe Webhook Receiver
+`POST /api/integrations/stripe/webhook/:projectId`
+
+Public endpoint verified via the `stripe-signature` header. Syncs customer, subscription, invoice, and payment events into the project's configured `syncDatabaseId`.
+
+---
+
+## FusionDesk
+
+### Provision / Fetch Customer Key
+`POST /api/integrations/fusiondesk/customer`
+
+Authenticated as a project end-user. Returns `{ "fusionDeskCustomerId": "...", "fusionDeskApiKey": "..." }`, provisioning the customer in FusionDesk if needed.

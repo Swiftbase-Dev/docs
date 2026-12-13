@@ -1,0 +1,34 @@
+---
+title: "Integrations Overview"
+description: "Connect your Swiftbase project with GitHub, Cloudflare, Stripe, and FusionDesk."
+---
+
+Swiftbase **Integrations** let you connect third-party developer tools directly to your project without writing custom glue code or managing cron jobs.
+
+Each integration is **project-scoped**—you can connect different accounts, API keys, or repositories per project.
+
+## Security & Access Control
+
+- **Encrypted at Rest**: API tokens, secret keys, and webhook signing secrets are encrypted per project using AES-256-GCM before storage.
+- **Write-Only Secrets**: Once saved, secrets are never returned in plaintext in the Console or API responses (only masked previews such as `••••7890` are shown).
+- **Role-Based Access**:
+  - **Viewer**: Can view which integrations are connected.
+  - **Editor / Owner**: Can connect, configure, test, trigger actions, and disconnect integrations.
+- **Service Account Scopes**: Automated API calls require `integrations:read` or `integrations:write`.
+
+## Available Integrations
+
+<CardGroup cols={2}>
+  <Card title="GitHub" icon="github" href="/integrations/github">
+    Connect repositories for automatic push-to-deploy container builds, build logs, and commit status checks.
+  </Card>
+  <Card title="Cloudflare" icon="cloud" href="/integrations/cloudflare">
+    Automatically sync custom domain CNAME records and purge Cloudflare edge cache on container deployments.
+  </Card>
+  <Card title="Stripe" icon="stripe" href="/integrations/stripe">
+    Sync Stripe customers, subscriptions, invoices, and payments into your Swiftbase database and auto-create customers on signup.
+  </Card>
+  <Card title="FusionDesk" icon="headset" href="/integrations/fusiondesk">
+    Auto-provision FusionDesk support customers on user signup and retrieve per-customer SDK keys on demand.
+  </Card>
+</CardGroup>
