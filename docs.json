@@ -68,7 +68,9 @@
           "admin-sdk/service-auth",
           "admin-sdk/identity-management",
           "admin-sdk/migrations",
-          "admin-sdk/configs-vault"
+          "admin-sdk/configs-vault",
+          "admin-sdk/cache",
+          "admin-sdk/platform-operations"
         ]
       },
       {

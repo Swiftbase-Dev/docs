@@ -1,0 +1,41 @@
+---
+title: "Cache (Redis)"
+description: "Read, write, and invalidate project-scoped Redis cache entries with @swiftbaseio/admin-sdk."
+---
+
+The `cache` module provides key-value operations backed by your project's isolated Redis / Valkey namespace.
+
+## String & JSON Operations
+
+```typescript
+import { cache } from "@swiftbaseio/admin-sdk";
+
+// Store a string with a 1-hour TTL (3600 seconds)
+await cache.set("feature:banner", "enabled", 3600);
+
+// Fetch a single key
+const entry = await cache.get("feature:banner");
+if (entry.exists) {
+  console.log(entry.value, entry.ttl);
+}
+
+// Store and read typed JSON objects
+await cache.setJson("session:usr_123", { role: "editor", plan: "Pro" }, 900);
+const session = await cache.getJson<{ role: string; plan: string }>(
+  "session:usr_123",
+);
+```
+
+## Deleting & Listing Keys
+
+```typescript
+// Delete a single key
+await cache.delete("feature:banner");
+
+// Bulk delete multiple keys
+await cache.bulkDelete(["session:usr_123", "session:usr_456"]);
+
+// List keys and cache memory stats
+const { keys, stats } = await cache.list();
+console.log(stats.usedMemory, keys.length);
+```

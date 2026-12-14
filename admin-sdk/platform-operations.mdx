@@ -1,0 +1,79 @@
+---
+title: "Platform Operations"
+description: "Manage containers, stacks, domains, gateways, schedules, integrations, monitoring, analytics, and project teams from @swiftbaseio/admin-sdk."
+---
+
+Starting in `@swiftbaseio/admin-sdk@1.4.0`, you can automate full platform operations using a Service Account with the corresponding scopes.
+
+## Containers & Stacks
+
+```typescript
+import { containers, stacks } from "@swiftbaseio/admin-sdk";
+
+// Lifecycle & GitHub redeploy
+await containers.restart("cnt_01JXYZ");
+await containers.redeployGit("cnt_01JXYZ");
+
+// Declarative stacks
+const plan = await stacks.plan(manifestYamlOrJson);
+await stacks.apply(manifestYamlOrJson, { prune: true });
+```
+
+## Domains & API Gateways
+
+```typescript
+import { domains, gateways } from "@swiftbaseio/admin-sdk";
+
+const domain = await domains.create({
+  name: "api.example.com",
+  containerId: "cnt_01JXYZ",
+});
+await domains.verify(domain.id);
+
+await gateways.addRoute("gw_01JXYZ", {
+  pathPrefix: "/v1",
+  containerId: "cnt_01JXYZ",
+  authMode: "users",
+});
+```
+
+## Scheduler
+
+```typescript
+import { scheduler } from "@swiftbaseio/admin-sdk";
+
+await scheduler.create({
+  name: "Nightly Billing Sync",
+  cron: "0 2 * * *",
+  containerId: "cnt_01JXYZ",
+  path: "/internal/sync",
+  method: "POST",
+  active: true,
+});
+```
+
+## Integrations
+
+```typescript
+import { integrations } from "@swiftbaseio/admin-sdk";
+
+await integrations.cloudflare.syncDns({
+  hostname: "api.example.com",
+  target: "ingress.swiftbase.app",
+});
+await integrations.cloudflare.purgeCache();
+
+const repos = await integrations.github.listRepos();
+```
+
+## Monitoring, Analytics & Project Teams
+
+```typescript
+import { monitoring, analytics, projects } from "@swiftbaseio/admin-sdk";
+
+const logs = await monitoring.getLogs({ levels: "error", limit: 50 });
+const traffic = await analytics.getProjectAnalytics({ range: "24h" });
+
+await projects.addMember("teammate@example.com", "editor");
+const audit = await projects.getAuditLogs({ page: 1, limit: 25 });
+```
